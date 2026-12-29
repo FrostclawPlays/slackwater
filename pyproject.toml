@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slackwater"
+dynamic = ["version"]
+description = "Unofficial TIDAL player for Linux with lossless FLAC"
+readme = "README.md"
+requires-python = ">=3.11"
+# install.sh and nix/package.nix read this list too.
+dependencies = [
+    "PySide6>=6.6",
+    "python-mpv>=1.0.7,<2",
+    "tidalapi>=0.9,<0.10",
+    "keyring>=24",
+    "dbus-fast>=2.20",
+]
+
+[project.scripts]
+slackwater = "slackwater.__main__:main"
+
+[tool.setuptools]
+packages = ["slackwater"]
+
+[tool.setuptools.dynamic]
+version = { attr = "slackwater.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Slackwater
+GenericName=Music Player
+Comment=Unofficial TIDAL player with lossless FLAC
+Exec=slackwater
+Icon=slackwater
+Terminal=false
+Categories=Qt;AudioVideo;Audio;Player;
+Keywords=tidal;music;flac;
+StartupWMClass=slackwater

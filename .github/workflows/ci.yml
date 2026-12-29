@@ -1,0 +1,51 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  distro:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:13
+            test-deps: apt-get install -y python3-pytest ffmpeg dbus python3-pyside6.qttest
+          - image: ubuntu:26.04
+            test-deps: apt-get install -y python3-pytest ffmpeg dbus python3-pyside6.qttest
+          - image: ubuntu:24.04
+            # Here Qt comes from PyPI, so the app's environment cannot see system packages.
+            test-deps: apt-get install -y ffmpeg dbus && "$HOME/.local/share/slackwater/venv/bin/pip" install pytest
+          - image: fedora:latest
+            test-deps: dnf install -y python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session
+          - image: archlinux:latest
+            prepare: pacman -Syu --noconfirm
+            test-deps: pacman -S --needed --noconfirm python-pytest ffmpeg dbus
+          - image: opensuse/tumbleweed:latest
+            test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        if: matrix.prepare
+        run: ${{ matrix.prepare }}
+      - name: Install
+        run: bash install.sh --yes
+      - name: Test dependencies
+        run: ${{ matrix.test-deps }}
+      - name: Test
+        run: dbus-run-session -- "$HOME/.local/share/slackwater/venv/bin/python" -m pytest -q
+
+  nixos:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix build --print-build-logs
+      - name: Start the built app
+        run: |
+          code=0
+          QT_QPA_PLATFORM=offscreen timeout 10 ./result/bin/slackwater || code=$?
+          test "$code" -eq 124  # still running when the time ran out
