@@ -33,6 +33,7 @@ python3Packages.buildPythonApplication {
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
+      ../LICENSE
       ../README.md
       ../data
       ../pyproject.toml
@@ -74,6 +75,7 @@ python3Packages.buildPythonApplication {
 
   meta = {
     description = "Unofficial TIDAL player for Linux with lossless FLAC";
+    license = lib.licenses.gpl3Only;
     mainProgram = "slackwater";
     platforms = lib.platforms.linux;
   };

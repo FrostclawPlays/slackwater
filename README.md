@@ -240,3 +240,8 @@ openSUSE, and builds the Nix package.
 | `catalog.py`, `library.py`, `auth.py` | Talking to TIDAL, your collection, and sign-in |
 | `rules.py`, `history.py`, `lyrics.py` | Filters and blocks, back and forward, lyric timing |
 | `mpris.py`, `tasks.py` | Desktop media controls, and background work |
+
+## License
+
+Slackwater is free software under version 3 of the GNU General Public License. It comes
+with no warranty. See [LICENSE](LICENSE).

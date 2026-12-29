@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "slackwater"
 dynamic = ["version"]
 description = "Unofficial TIDAL player for Linux with lossless FLAC"
 readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 # install.sh and nix/package.nix read this list too.
 dependencies = [
