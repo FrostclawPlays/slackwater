@@ -1,5 +1,7 @@
 # Slackwater
 
+[![CI](https://github.com/FrostclawPlays/slackwater/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FrostclawPlays/slackwater/actions/workflows/ci.yml)
+
 An unofficial TIDAL player for Linux, built with Qt and libmpv. It signs in to your
 account and streams FLAC up to 24-bit/192 kHz where TIDAL offers it.
 
