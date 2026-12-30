@@ -873,7 +873,6 @@ class MainWindow(QMainWindow):
             (QKeySequence.Quit, self.close),
         ):
             QShortcut(QKeySequence(keys), self, activated=action)
-        QApplication.instance().installEventFilter(self)  # for the mouse side buttons
         self._update_arrows()
         self._restore_settings()
 
@@ -891,6 +890,16 @@ class MainWindow(QMainWindow):
                     self.go_back() if button == Qt.BackButton else self.go_forward()
                 return True
         return super().eventFilter(watched, event)
+
+    # The filter sees every widget's events, so it must be gone before Qt destroys them:
+    # PySide 6.12 fails inside it during shutdown and can use up all memory.
+    def showEvent(self, event):
+        QApplication.instance().installEventFilter(self)  # for the mouse side buttons
+        super().showEvent(event)
+
+    def hideEvent(self, event):
+        QApplication.instance().removeEventFilter(self)
+        super().hideEvent(event)
 
     # ------------------------------------------------------ layout
 

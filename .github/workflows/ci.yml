@@ -24,7 +24,7 @@ jobs:
             prepare: pacman -Syu --noconfirm
             test-deps: pacman -S --needed --noconfirm python-pytest ffmpeg dbus ttf-dejavu
           - image: opensuse/tumbleweed:latest
-            test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg dbus-1-daemon dejavu-fonts
+            test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg dbus-1-daemon dbus-1-tools dejavu-fonts
     steps:
       - uses: actions/checkout@v7
       - name: Prepare

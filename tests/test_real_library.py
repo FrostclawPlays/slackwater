@@ -1163,6 +1163,12 @@ def test_keys_and_mouse_buttons_move_through_history(app, window, tidal):
     assert window.heading.text() == "Liked tracks"
     QTest.keyClick(window.table, Qt.Key_Right, Qt.AltModifier)
     assert window.heading.text() == "Queue"
+    window.hide()  # a window that is gone must stop watching other widgets
+    QTest.mouseClick(window.queue_table.viewport(), Qt.BackButton)
+    assert window.heading.text() == "Queue"
+    window.show()
+    QTest.mouseClick(window.queue_table.viewport(), Qt.BackButton)
+    assert window.heading.text() == "Liked tracks"
 
 
 def test_blocking_an_artist_from_the_search_results(app, window, tidal):

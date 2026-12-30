@@ -221,7 +221,7 @@ After running `install.sh`, add the test tools:
 | --- | --- |
 | Debian 13, Ubuntu 26.04 | `python3-pytest ffmpeg dbus python3-pyside6.qttest` |
 | Fedora | `python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session` |
-| openSUSE | `python3-pytest /usr/bin/ffmpeg dbus-1-daemon` |
+| openSUSE | `python3-pytest /usr/bin/ffmpeg dbus-1-daemon dbus-1-tools` |
 | Arch | `python-pytest ffmpeg dbus` |
 
 On Ubuntu 24.04, install `ffmpeg` and `dbus`, then run
