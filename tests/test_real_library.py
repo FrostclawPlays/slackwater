@@ -260,6 +260,8 @@ class Tidal:
                     "tracks": {"items": [self.track(n) for n in (1, 2, 3)]},
                     "albums": {"items": [self.album()]},
                     "playlists": {"items": [self.playlist("theirs")]}}
+        if path.startswith("artists/8/"):
+            return page([])
         if path == "artists/7/toptracks":
             return page([self.track(n) for n in (3, 1)])
         if path == "artists/7/albums":
@@ -1263,3 +1265,32 @@ def test_a_track_without_a_radio_says_so(app, window, tidal):
     note = "TIDAL has no radio for this track."
     assert wait_until(app, lambda: window.table.note == note), window.fetch_errors
     assert rows(window.table) == 0 and not window.play_all.isVisible()
+
+
+def test_go_to_artist_from_a_track_and_an_album(app, window, tidal):
+    loaded(app, window)
+    pick(window.table.menu_for(0), "Go to artist")
+    assert window.heading.text() == "Test Artist"
+    assert wait_until(app, lambda: rows(window.artist_tracks) == 2), window.fetch_errors
+    album = window.artist_albums.item(0).data(Qt.UserRole)
+    assert "Go to artist" in labels(window.grid_menu(album))
+    window.go_back()
+    assert window.heading.text() == "Liked tracks"
+
+
+def test_go_to_one_of_several_artists(app, window, tidal):
+    loaded(app, window)
+    guest = {"id": 8, "name": "Guest & Co", "type": "FEATURED", "picture": None}
+    for n in (1, 2, 3):
+        tidal.marks[n] = {"artists": [ARTIST, guest]}
+    window.sidebar.setCurrentRow(window.ALBUMS)
+    window.sidebar.setCurrentRow(window.LIKED)  # fetch the marked tracks
+    assert wait_until(app, lambda: rows(window.table) == 3
+                      and cell(window.table, 0, 1) == "Test Artist, Guest & Co"), window.fetch_errors
+    menu = window.table.menu_for(0)
+    names = submenu(menu, "Go to artist")
+    assert labels(names) == ["Test Artist", "Guest && Co"]
+    pick(menu, "Go to artist", "Guest && Co")
+    assert window.heading.text() == "Guest & Co"
+    note = "No tracks found."
+    assert wait_until(app, lambda: window.artist_tracks.note == note), window.fetch_errors

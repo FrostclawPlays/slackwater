@@ -332,6 +332,7 @@ class TrackTable(QTableView):
             source = self.model().mapToSource(self.model().index(row, 0)).row()
             window.playlist_actions(menu, source)
         menu.addSeparator()
+        window.artist_actions(menu, track)
         if track.album:
             menu.addAction("Go to album", lambda: window.open_collection(track.album))
         menu.addAction("Go to track radio", lambda: window.open_radio(track))
@@ -1631,12 +1632,23 @@ class MainWindow(QMainWindow):
         )
         return menu
 
+    def artist_actions(self, menu, item):
+        """"Go to artist", with a submenu when several are credited."""
+        artists = artists_of(item)
+        if len(artists) == 1:
+            menu.addAction("Go to artist", lambda: self.open_artist(artists[0]))
+        elif artists:
+            sub = menu.addMenu("Go to artist")
+            for artist in artists:
+                sub.addAction(menu_text(artist.name), lambda *_, a=artist: self.open_artist(a))
+
     def grid_menu(self, item) -> QMenu:
         """The right-click menu of an album or playlist cover."""
         menu = QMenu(self)
         menu.addAction("Open", lambda: self.open_collection(item))
         menu.addSeparator()
         if not is_playlist(item):
+            self.artist_actions(menu, item)
             self.like_actions(menu, "album", item)
             self.playlist_submenu(
                 menu,

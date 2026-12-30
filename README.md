@@ -124,13 +124,15 @@ want the samples left untouched.
 | Back and forward | The arrow buttons, Alt+Left and Alt+Right, or the mouse side buttons |
 | Lyrics | Ctrl+L |
 | Playback settings | Ctrl+, or the **Settings** button |
-| Play next, add to queue, go to album or track radio | Right-click a track |
+| Play next, add to queue, or go to the artist, album, or track radio | Right-click a track |
 | Quit | Ctrl+Q |
 
 ## Search and artists
 
 Search results have tabs for tracks, artists, albums, and playlists. Open an artist to see
-their top tracks, albums, and EPs and singles. Each list shows up to 50 entries.
+their top tracks, albums, and EPs and singles. Each list shows up to 50 entries. You can
+also right-click a track or album and choose **Go to artist**. When several artists are
+credited, pick one from the list.
 
 **Back** and **Forward** retrace the pages you visited, and return to the same tab and
 place in the list. A column sort is not kept.
