@@ -22,9 +22,9 @@ jobs:
             test-deps: dnf install -y python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session
           - image: archlinux:latest
             prepare: pacman -Syu --noconfirm
-            test-deps: pacman -S --needed --noconfirm python-pytest ffmpeg dbus
+            test-deps: pacman -S --needed --noconfirm python-pytest ffmpeg dbus ttf-dejavu
           - image: opensuse/tumbleweed:latest
-            test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session
+            test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg dbus-1-daemon dejavu-fonts
     steps:
       - uses: actions/checkout@v7
       - name: Prepare
