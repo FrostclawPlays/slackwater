@@ -26,7 +26,7 @@ jobs:
           - image: opensuse/tumbleweed:latest
             test-deps: zypper --non-interactive install python3-pytest /usr/bin/ffmpeg /usr/bin/dbus-run-session
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Prepare
         if: matrix.prepare
         run: ${{ matrix.prepare }}
@@ -41,7 +41,7 @@ jobs:
     name: Nix flake
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
       - run: nix build --print-build-logs
       - name: Start the built app

@@ -139,7 +139,7 @@ mkdir -p "$prefix" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon
 rm -rf "$prefix/app"
 mkdir -p "$prefix/app"
 cp -R "$src/slackwater" "$prefix/app/"
-find "$prefix/app" -name __pycache__ -prune -exec rm -rf {} +
+rm -rf "$prefix/app/slackwater/__pycache__"
 
 # --clear rebuilds after a system upgrade has changed the Python version.
 "$python" -m venv --clear "${venv_options[@]}" "$prefix/venv"
@@ -153,6 +153,10 @@ EOF
 chmod +x "$bin"
 
 cp "$src/data/slackwater.svg" "$icon"
-sed "s|^Exec=.*|Exec=\"$bin\"|" "$src/data/slackwater.desktop" >"$desktop"
+# The launcher needs the full path: ~/.local/bin may not be on the desktop's PATH.
+while IFS= read -r line; do
+    [[ $line == Exec=* ]] && line="Exec=\"$bin\""
+    printf '%s\n' "$line"
+done <"$src/data/slackwater.desktop" >"$desktop"
 
 echo "Installed. Start Slackwater from the application launcher, or run: $bin"
