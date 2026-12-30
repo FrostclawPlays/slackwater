@@ -124,7 +124,7 @@ want the samples left untouched.
 | Back and forward | The arrow buttons, Alt+Left and Alt+Right, or the mouse side buttons |
 | Lyrics | Ctrl+L |
 | Playback settings | Ctrl+, or the **Settings** button |
-| Play next, add to queue, go to album | Right-click a track |
+| Play next, add to queue, go to album or track radio | Right-click a track |
 | Quit | Ctrl+Q |
 
 ## Search and artists
@@ -134,6 +134,12 @@ their top tracks, albums, and EPs and singles. Each list shows up to 50 entries.
 
 **Back** and **Forward** retrace the pages you visited, and return to the same tab and
 place in the list. A column sort is not kept.
+
+## Track radio
+
+To hear more like a song, right-click it and choose **Go to track radio**, or click
+**Radio** beside the heart for the song that is playing. The page lists that track,
+followed by the ones TIDAL considers similar. Double-click one, or use **Play all**.
 
 ## Likes and playlists
 

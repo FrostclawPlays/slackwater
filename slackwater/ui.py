@@ -331,9 +331,10 @@ class TrackTable(QTableView):
         if self is window.table:
             source = self.model().mapToSource(self.model().index(row, 0)).row()
             window.playlist_actions(menu, source)
+        menu.addSeparator()
         if track.album:
-            menu.addSeparator()
             menu.addAction("Go to album", lambda: window.open_collection(track.album))
+        menu.addAction("Go to track radio", lambda: window.open_radio(track))
         menu.addSeparator()
         window.block_actions(menu, "track", track)
         return menu
@@ -665,6 +666,13 @@ class PlayerBar(QWidget):
         self.heart.setAutoRaise(True)
         buttons.addWidget(self.heart)
         self.show_like(None, False)
+        self.radio = QToolButton()
+        self.radio.setText("Radio")
+        self.radio.setToolTip("Go to track radio")
+        self.radio.setAccessibleName("Go to track radio")
+        self.radio.setAutoRaise(True)
+        self.radio.setEnabled(False)
+        buttons.addWidget(self.radio)
         self.shuffle = button(
             "Shuffle", "media-playlist-shuffle", QStyle.SP_BrowserReload,
             lambda: player.set_shuffle(not player.queue.shuffle),
@@ -735,6 +743,7 @@ class PlayerBar(QWidget):
             self.player.set_device(wanted)
 
     def reset(self):
+        self.radio.setEnabled(False)
         self.title.setText("Nothing playing")
         self.title.setToolTip("")
         self.artist.setText("")
@@ -759,6 +768,7 @@ class PlayerBar(QWidget):
         if track is None:
             self.reset()
             return
+        self.radio.setEnabled(True)
         self.title.setText(str(track.name))
         self.title.setToolTip(str(track.name))
         self.artist.setText(artist_names(track))
@@ -1016,6 +1026,7 @@ class MainWindow(QMainWindow):
 
         self.bar = PlayerBar(self.player, self.covers)
         self.bar.heart.clicked.connect(self._toggle_current_like)
+        self.bar.radio.clicked.connect(self._open_current_radio)
         layout.addWidget(self.bar)
         return page
 
@@ -1230,6 +1241,15 @@ class MainWindow(QMainWindow):
     def open_artist(self, artist):
         self._navigate(Place("artist", artist, tab=0))
 
+    def open_radio(self, track):
+        """Show a track and the ones TIDAL finds similar."""
+        self._navigate(Place("radio", track))
+
+    def _open_current_radio(self):
+        track = self.player.queue.current
+        if track is not None:
+            self.open_radio(track)
+
     def run_search(self):
         query = self.search_box.text().strip()
         if not query:
@@ -1312,6 +1332,7 @@ class MainWindow(QMainWindow):
             "search": self._show_search,
             "collection": self._show_collection,
             "artist": self._show_artist,
+            "radio": self._show_radio,
         }[place.kind](place)
         self._update_play_all()
         self._update_header()
@@ -1448,6 +1469,28 @@ class MainWindow(QMainWindow):
         self.artist_singles.set_entries(found["singles"])
         self.artist_singles.set_note("No EPs or singles found.")
         self._mark_playing()
+
+    def _show_radio(self, place: Place):
+        track = place.target
+        self._mark_sidebar(-1)
+        self.views.setCurrentWidget(self.table)
+        self.heading.setText(f"Radio for \u201c{track.name}\u201d")
+        self.table.set_tracks([])
+
+        def work():
+            similar = catalog.track_radio(track)
+            return [track, *(t for t in similar if t.id != track.id)] if similar else []
+
+        def apply(tracks):
+            place.data = tracks
+            self._show_tracks(tracks)
+            self.table.set_note("TIDAL has no radio for this track.")
+
+        if place.data is not None:
+            apply(place.data)
+            self._arrived(place)
+            return
+        self._load(place, work, apply)
 
     def _show_tracks(self, tracks):
         self.table.set_tracks(tracks)

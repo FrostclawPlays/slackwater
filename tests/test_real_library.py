@@ -173,6 +173,8 @@ class Tidal:
             blocked = (lambda n: ARTIST) if kind == "artists" else self.track
             return page([{"created": STAMP, "item": blocked(n)} for n in self.blocks[kind]])
         if path.startswith("tracks/") and path.endswith("/radio"):
+            if self.radio is None:
+                return None  # TIDAL answers 404
             return page([self.track(n) for n in self.radio])
         if path == f"users/{USER}":
             return {"id": USER, "username": "u", "email": "u@example.com",
@@ -1217,3 +1219,47 @@ def test_context_menus_are_freed_once_closed(app, window):
     closer.stop()
     app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert table.findChildren(QMenu, "", Qt.FindDirectChildrenOnly) == []
+
+
+def listed(window):
+    return [t.id for t in window.table.visible_tracks()]
+
+
+def test_track_radio_lists_the_track_and_similar_ones(app, window, tidal):
+    loaded(app, window)
+    seed = window.table.visible_tracks()[0]
+    tidal.radio = [seed.id, 4, 5]  # TIDAL may list the track itself
+    pick(window.table.menu_for(0), "Go to track radio")
+    assert wait_until(app, lambda: listed(window) == [seed.id, 4, 5]), window.fetch_errors
+    assert window.heading.text() == f"Radio for \u201c{seed.name}\u201d"
+    assert window.play_all.isVisible() and not window.like_button.isVisible()
+    window.play_all.click()
+    assert wait_until(app, lambda: window.player.state == "playing"), window.errors
+    assert queued(window) == [seed.id, 4, 5]
+    window.go_back()
+    assert window.heading.text() == "Liked tracks"
+    window.go_forward()
+    assert listed(window) == [seed.id, 4, 5]  # kept, not fetched again
+    assert tidal.calls.count(("GET", f"tracks/{seed.id}/radio")) == 1
+
+
+def test_the_radio_button_is_for_the_playing_track(app, window, tidal):
+    loaded(app, window)
+    assert not window.bar.radio.isEnabled()
+    activate(window.table, 1)
+    assert wait_until(app, lambda: window.player.state == "playing"), window.errors
+    playing = window.player.queue.current
+    window.bar.radio.click()
+    assert window.heading.text() == f"Radio for \u201c{playing.name}\u201d"
+    assert wait_until(app, lambda: listed(window)[:1] == [playing.id] and rows(window.table) > 1)
+    window.sidebar.setCurrentRow(window.QUEUE)
+    assert "Go to track radio" in labels(window.queue_table.menu_for(0))
+
+
+def test_a_track_without_a_radio_says_so(app, window, tidal):
+    loaded(app, window)
+    tidal.radio = None
+    pick(window.table.menu_for(0), "Go to track radio")
+    note = "TIDAL has no radio for this track."
+    assert wait_until(app, lambda: window.table.note == note), window.fetch_errors
+    assert rows(window.table) == 0 and not window.play_all.isVisible()

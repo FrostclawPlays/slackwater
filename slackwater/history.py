@@ -7,8 +7,8 @@ LIMIT = 50
 
 @dataclass(eq=False)
 class Place:
-    kind: str  # section, search, collection, artist
-    target: object  # sidebar row, search text, album or playlist, artist
+    kind: str  # section, search, collection, artist, radio
+    target: object  # sidebar row, search text, album or playlist, artist, track
     tab: int | None = None  # for views with tabs; None keeps whichever is open
     scroll: int = 0
     data: object = None  # results worth keeping, so that going back is instant

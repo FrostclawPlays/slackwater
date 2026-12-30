@@ -92,7 +92,7 @@ def album_tracks(album) -> list:
 
 
 def track_radio(track) -> list:
-    """TIDAL's "similar tracks" for one track, for autoplay."""
+    """TIDAL's "similar tracks" for one track."""
     try:
         return list(track.get_track_radio(limit=PAGE))
     except tidalapi.exceptions.MetadataNotAvailable:
